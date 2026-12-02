@@ -1,7 +1,4 @@
-#include <iostream>
-
-using namespace std;
-
+#include "header.h"
 int main()
 {
     cout << "Hello world!" << endl;
