@@ -68,37 +68,155 @@ adrCabang findCabang(ListCabang L, string kode) {
     return P;
 }
 adrKendaraan findKendaraan(adrCabang P, string plat) {
-
+    adrKendaraan C;
+    C = nullptr;
+    if (P != nullptr) {
+        C = P->firstChild;
+        while (C != nullptr && C->info.plat != plat) {
+            C = C->next;
+        }
+    }
+    return C;
 }
 adrKendaraan findKendaraanGlobal(ListCabang L, string plat, adrCabang &P) {
-
+    adrKendaraan C;
+    adrCabang Q;
+    C = nullptr;
+    Q = L.first;
+    p = nullptr;
+    while (Q != nullptr && C == nullptr) {
+        C = findKendaraan(Q, plat);
+        if (C != nullptr) {
+            P = Q;
+        }
+        Q = Q->next;
+    }
+    return C;
 }
 bool isBerelasi(ListCabang L, string kodeCabang, string plat) {
-
+    adrCabang P;
+    P = findCabang(L, kodeCabang);
+    return (findKendaraan(P, plat) != nullptr);
 }
 adrNode searchBST(adrNode root, int kode) {
-
+    adrNode hasil;
+    hasil = nullptr;
+    if (root != nullptr) {
+        if (kode == root->info.kode) {
+            hasil = root;
+        } else if (kode < root->info.kode) {
+            hasil = searchBST(root->left, kode);
+        } else {
+            hasil = searchBST(root->right, kode);
+        }
+    }
+    return hasil;
 }
 void deleteCabang(ListCabang &L, string kode) {
-
+    adrCabang P;
+    adrCabang prev;
+    prev = nullptr;
+    P = L.first;
+    while (P != nullptr && P->info.kode != kode) {
+        prev = P;
+        P = P->next;
+    }
+    if (P != nullptr) {
+        if (prev == nullptr) {
+            L.first = P->next;
+        } else {
+            prev->next = P->next;
+        }
+        P->next = nullptr;
+    }
 }
 void deleteKendaraan(adrCabang P, string plat) {
-
+    adrKendaraan C;
+    hapusRelasi(P, plat, C);
 }
 void hapusRelasi(adrCabang P, string plat, adrKendaraan &C) {
-
+    adrKendaraan q, prev;
+    C = nullptr;
+    if (P != nullptr) {
+        q = P->firstChild;
+        prev = nullptr;
+        while (q != nullptr && q->info.plat != plat) {
+            prev = q;
+            q = q->next;
+        }
+        if (q != nullptr) {
+            if (prev == nullptr) {
+                P->firstChild = q->next;
+            } else {
+                prev->next = q->next;
+            }
+            q->next = nullptr;
+            C = q;
+        }
+    }
 }
 void tampilKendaraan(adrKendaraan C) {
-
+    cout << C->info.plat << " | " << C->info.jenis << " | Rp" << C->info.tarif << "/hari | ";
+    if (C->info.tersedia) {
+        cout << "Tersedia";
+    } else {
+        cout << "Tidak tersedia";
+    }
+    cout << endl;
 }
 void showCabangBesertaKendaraan(ListCabang L) {
-
+    adrCabang P;
+    adrKendaraan C;
+    P = L.first;
+    if (P == nullptr) {
+        cout << "Belum ada cabang." << endl;
+    }
+    while (P != nullptr) {
+        cout << "[" << P->info.kode << "] " << P->info.kota << " - " << P->info.alamat << endl;
+        C = P->firstChild;
+        if (C == nullptr) {
+            cout << "    (belum ada kendaraan)" << endl;
+        }
+        while (C != nullptr {
+            cout << "    - ";
+            tampilKendaraan(C);
+            C = C->next;
+        }
+        P = P->next;
+    }
 }
 void showKendaraanBesertaCabang(ListCabang L) {
-
+    adrCabang P;
+    adrKendaraan C;
+    int n;
+    P = L.first;
+    n = 0;
+    while (P != nullptr) {
+        C = P->firstChild;
+        while (C != nullptr) {
+            tampilKendaraan(C);
+            cout << "    -> Cabang [" << P->info.kode << "] " << P->info.kota << endl;
+            n = n + 1;
+            C = C->next;
+        }
+        P = P->next;
+    }
+    if (n == 0) {
+        cout << "Belum ada kendaraan." << endl;
+    }
 }
 int countChild(adrCabang P) {
-
+    int n;
+    adrKendaraan C;
+    n = 0;
+    if (P != nullptr) {
+        C = P->firstChild;
+        while (C != nullptr) {
+            n = n + 1;
+            C = C->next;
+        }
+    }
+    return n;
 }
 int countParentOfChild(ListCabang L, string plat) {
 
