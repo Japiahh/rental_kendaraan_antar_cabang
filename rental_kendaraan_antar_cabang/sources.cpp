@@ -232,25 +232,69 @@ int countParentOfChild(ListCabang L, string plat) {
     return n;
 }
 int hitungTersedia(adrCabang P) {
-
+    int n;
+    adrKendaraan C;
+    n = 0;
+    if (P != nullptr) {
+        C = P->firstChild;
+        while (C != nullptr) {
+            if (C->info.tersedia) {
+                n = n + 1;
+            }
+            C = C->next;
+        }
+    }
+    return n;
 }
 void inOrder(adrNode root) {
-
+    if (root != nullptr) {
+        inOrder(root->left);
+        tampilTransaksi(root->info);
+        inOrder(root->right);
 }
 void preOrder(adrNode root) {
-
+    if (root != NULL) {
+        tampilTransaksi(root->info);
+        preOrder(root->left);
+        preOrder(root->right);
+    }
 }
 void postOrder(adrNode root) {
-
+    if (root != NULL) {
+        postOrder(root->left);
+        postOrder(root->right);
+        tampilTransaksi(root->info);
+    }
 }
 adrNode minNode(adrNode root) {
-
+    adrNode p;
+    p = root;
+    while (p != nullptr && p->left != nullptr) {
+        p = p->left;
+    }
+    return p;
 }
 adrNode maxNode(adrNode root) {
-
+    adrNode p;
+    p = root;
+    while (p != nullptr && p->right != nullptr) {
+        p = p->right;
+    }
+    return p;
 }
 int tinggiBST(adrNode root) {
-
+    int h, a, b;
+    h = 0;
+    if (root != nullptr) {
+        a = tinggiBST(root->left);
+        b = tinggiBST(root->right);
+        if (a > b) {
+            h = a + 1;
+        } else {
+            h = b + 1;
+        }
+    }
+    return h;
 }
 int jumlahNode(adrNode root) {
 
