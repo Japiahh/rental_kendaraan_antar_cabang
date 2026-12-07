@@ -219,7 +219,17 @@ int countChild(adrCabang P) {
     return n;
 }
 int countParentOfChild(ListCabang L, string plat) {
-
+    int n;
+    adrCabang P;
+    n = 0;
+    P = L.first;
+    while (P != nullptr) {
+        if (findKendaraan(P, plat) != nullptr) {
+            n = n + 1;
+        }
+        P = P->next;
+    }
+    return n;
 }
 int hitungTersedia(adrCabang P) {
 
