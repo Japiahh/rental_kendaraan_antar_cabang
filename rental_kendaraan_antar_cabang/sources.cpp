@@ -297,10 +297,15 @@ int tinggiBST(adrNode root) {
     return h;
 }
 int jumlahNode(adrNode root) {
-
+    int n;
+    n = 0;
+    if (root != nullptr) {
+        n = 1 + jumlahNode(root->left) + jumlahNode(root->right);
+    }
+    return n;
 }
 void tampilTransaksi(Transaksi X) {
-
+    cout << "#" << X.kode << " | " << X.plat << " | " << X.penyewa << " | " << X.lama << " hari | Rp" << X.total << endl;
 }
 void pindahKendaraan(ListCabang &L, string kodeAsal, string kodeTujuan, string plat, bool &berhasil) {
 
