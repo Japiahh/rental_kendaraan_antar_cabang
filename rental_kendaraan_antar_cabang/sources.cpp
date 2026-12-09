@@ -17,7 +17,7 @@ adrCabang createElmCabang(string kode, string kota, string alamat) {
 }
 adrKendaraan createElmKendaraan(string plat, string jenis, int tarif) {
     adrKendaraan P;
-    P = new Kendaraan;
+    P = new elmKendaraan;
     P->info.plat = plat;
     P->info.jenis = jenis;
     P->info.tarif = tarif;
@@ -49,7 +49,6 @@ void insertLastCabang(ListCabang &L, adrCabang P) {
         Q->next = P;
     }
 }
-}
 void insertFirstKendaraan(adrCabang P, adrKendaraan C) {
     if (P != NULL) {
         C->next = P->firstChild;
@@ -57,7 +56,13 @@ void insertFirstKendaraan(adrCabang P, adrKendaraan C) {
     }
 }
 void insertBST(adrNode &root, adrNode N) {
-
+    if (root == nullptr) {
+        root = N;
+    } else if (N->info.kode < root->info.kode) {
+        insertBST(root->left, N);
+    } else if (N->info.kode > root->info.kode) {
+        insertBST(root->right, N);
+    }
 }
 adrCabang findCabang(ListCabang L, string kode) {
     adrCabang P;
@@ -83,7 +88,7 @@ adrKendaraan findKendaraanGlobal(ListCabang L, string plat, adrCabang &P) {
     adrCabang Q;
     C = nullptr;
     Q = L.first;
-    p = nullptr;
+    P = nullptr;
     while (Q != nullptr && C == nullptr) {
         C = findKendaraan(Q, plat);
         if (C != nullptr) {
@@ -177,7 +182,7 @@ void showCabangBesertaKendaraan(ListCabang L) {
         if (C == nullptr) {
             cout << "    (belum ada kendaraan)" << endl;
         }
-        while (C != nullptr {
+        while (C != nullptr) {
             cout << "    - ";
             tampilKendaraan(C);
             C = C->next;
@@ -251,6 +256,7 @@ void inOrder(adrNode root) {
         inOrder(root->left);
         tampilTransaksi(root->info);
         inOrder(root->right);
+    }
 }
 void preOrder(adrNode root) {
     if (root != NULL) {
@@ -308,26 +314,156 @@ void tampilTransaksi(Transaksi X) {
     cout << "#" << X.kode << " | " << X.plat << " | " << X.penyewa << " | " << X.lama << " hari | Rp" << X.total << endl;
 }
 void pindahKendaraan(ListCabang &L, string kodeAsal, string kodeTujuan, string plat, bool &berhasil) {
-
+    adrCabang asal, tujuan;
+    adrKendaraan C;
+    asal = findCabang(L, kodeAsal);
+    tujuan = findCabang(L, kodeTujuan);
+    C = nullptr;
+    berhasil = false;
+    if (asal != nullptr && tujuan != nullptr && asal != tujuan) {
+        hapusRelasi(asal, plat, C);
+        if (C != nullptr) {
+            insertFirstKendaraan(tujuan, C);
+            berhasil = true;
+        }
+    }
 }
 void showCabangTersedia(ListCabang L, bool terbanyak) {
-
+    adrCabang P;
+    int ekstrem, n;
+    P = L.first;
+    if (P == nullptr) {
+        cout << "Belum ada cabang." << endl;
+    } else {
+        ekstrem = hitungTersedia(P);
+        while (P != nullptr) {
+            n = hitungTersedia(P);
+            if ((terbanyak && n > ekstrem) || (!terbanyak && n < ekstrem)) {
+                ekstrem = n;
+            }
+            P = P->next;
+        }
+        P = L.first;
+        while (P != nullptr) {
+            if (hitungTersedia(P) == ekstrem) {
+                cout << "[" << P->info.kode << "] " << P->info.kota << " - " << ekstrem << " kendaraan tersedia" << endl;
+            }
+            P = P->next;
+        }
+    }
 }
 void rekomendasiTermurah(ListCabang L, string jenis) {
-
+    adrCabang P, cabangBest;
+    adrKendaraan C, best;
+    P = L.first;
+    cabangBest = nullptr;
+    best = nullptr;
+    while (P != nullptr) {
+        C = P->firstChild;
+        while (C != nullptr) {
+            if (C->info.tersedia && C->info.jenis == jenis) {
+                if (best == nullptr || C->info.tarif < best->info.tarif) {
+                    best = C;
+                    cabangBest = P;
+                }
+            }
+            C = C->next;
+        }
+        P = P->next;
+    }
+    if (best == nullptr) {
+        cout << "Tidak ada kendaraan tersedia dengan jenis " << jenis << "." << endl;
+    } else {
+        cout << "Termurah : ";
+        tampilKendaraan(best);
+        cout << "    -> Cabang [" << cabangBest->info.kode << "] " << cabangBest->info.kota << endl;
+    }
 }
 int hitungBiaya(int tarif, int lama) {
-
+    int total;
+    total = tarif * lama;
+    if (lama > 7) {
+        total = total - total / 10;
+    }
+    return total;
 }
 void tambahTransaksi(ListCabang L, BST &T, int kode, string plat, string penyewa, int lama, int &status) {
-
+    adrCabang P;
+    adrKendaraan C;
+    C = findKendaraanGlobal(L, plat, P);
+    if (searchBST(T.root, kode) != nullptr) {
+        status = 1;
+    } else if (C == nullptr) {
+        status = 2;
+    } else if (!C->info.tersedia) {
+        status = 3;
+    } else if (lama <= 0) {
+        status = 4;
+    } else {
+        insertBST(T.root, createNode(kode, plat, penyewa, lama, hitungBiaya(C->info.tarif, lama)));
+        status = 0;
+    }
 }
 void prosesTransaksi(ListCabang L, BST T, int kode, bool &berhasil) {
-
+    adrNode N;
+    adrCabang P;
+    adrKendaraan C;
+    N = searchBST(T.root, kode);
+    C = nullptr;
+    berhasil = false;
+    if (N != nullptr) {
+        C = findKendaraanGlobal(L, N->info.plat, P);
+        if (C != nullptr && C->info.tersedia) {
+            C->info.tersedia = false;
+            berhasil = true;
+        }
+    }
 }
 void showRangeTransaksi(adrNode root, int batasBawah, int batasAtas, int &totalPendapatan, int &banyak) {
-
+    if (root != nullptr) {
+        if (root->info.kode > batasBawah) {
+            showRangeTransaksi(root->left, batasBawah, batasAtas, totalPendapatan, banyak);
+        }
+        if (root->info.kode >= batasBawah && root->info.kode <= batasAtas) {
+            tampilTransaksi(root->info);
+            totalPendapatan = totalPendapatan + root->info.total;
+            banyak = banyak + 1;
+        }
+        if (root->info.kode < batasAtas) {
+            showRangeTransaksi(root->right, batasBawah, batasAtas, totalPendapatan, banyak);
+        }
+    }
 }
 void riwayatPelanggan(adrNode root, string penyewa, int &totalBiaya, int &banyak) {
-
+    if (root != nullptr) {
+        riwayatPelanggan(root->left, penyewa, totalBiaya, banyak);
+        if (root->info.penyewa == penyewa) {
+            tampilTransaksi(root->info);
+            totalBiaya = totalBiaya + root->info.total;
+            banyak = banyak + 1;
+        }
+        riwayatPelanggan(root->right, penyewa, totalBiaya, banyak);
+    }
+}
+void deleteBST(adrNode &root, int kode) {
+    adrNode suksesor;
+    if (root != nullptr) {
+        if (kode < root->info.kode) {
+            deleteBST(root->left, kode);
+        } else if (kode > root->info.kode) {
+            deleteBST(root->right, kode);
+        } else {
+            if (root->left == nullptr && root->right == nullptr) {
+                root = nullptr;
+            } else if (root->left == nullptr) {
+                root = root->right;
+            } else if (root->right == nullptr) {
+                root = root->left;
+            } else {
+                suksesor = minNode(root->right);
+                root->info = suksesor->info;
+                deleteBST(root->right, suksesor->info.kode);
+            }
+        }
+    }
 }
