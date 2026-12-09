@@ -75,4 +75,6 @@ void tambahTransaksi(ListCabang L, BST &T, int kode, string plat, string penyewa
 void prosesTransaksi(ListCabang L, BST T, int kode, bool &berhasil);
 void showRangeTransaksi(adrNode root, int batasBawah, int batasAtas, int &totalPendapatan, int &banyak);
 void riwayatPelanggan(adrNode root, string penyewa, int &totalBiaya, int &banyak);
+void isiDataAwal(ListCabang &L, BST &T);
+void menuUtama(ListCabang &L, BST &T);
 #endif // HEADER_H_INCLUDED
