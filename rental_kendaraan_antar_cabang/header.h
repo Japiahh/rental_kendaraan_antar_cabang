@@ -15,7 +15,7 @@ struct elmKendaraan {
     adrKendaraan next;
 };
 struct Cabang {
-    string kode, kota, kode;
+    string kode, kota, alamat;
 };
 struct elmCabang {
     Cabang info;
@@ -44,6 +44,7 @@ adrNode createNode(int kode, string plat, string penyewa, int lama, int total);
 void insertLastCabang(ListCabang &L, adrCabang P);
 void insertFirstKendaraan(adrCabang P, adrKendaraan C);
 void insertBST(adrNode &root, adrNode N);
+void deleteBST(adrNode &root, int kode);
 adrCabang findCabang(ListCabang L, string kode);
 adrKendaraan findKendaraan(adrCabang P, string plat);
 adrKendaraan findKendaraanGlobal(ListCabang L, string plat, adrCabang &P);
